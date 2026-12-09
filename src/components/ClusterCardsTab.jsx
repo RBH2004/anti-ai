@@ -15,7 +15,7 @@ export default function ClusterCardsTab({
 }) {
   const totalPrompts = Math.max(1, items.length);
 
-  // Representative prompts computed in Python scikit-learn via KMeans.transform()
+  // Representative prompts nearest to each cluster centroid
   const getRepresentativePrompts = (clusterIdx) => {
     const indices = representativeIndices?.[clusterIdx] || [];
     if (indices.length > 0) {

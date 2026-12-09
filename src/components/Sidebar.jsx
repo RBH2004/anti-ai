@@ -362,8 +362,7 @@ export default function Sidebar({
             : 'border-slate-200 text-slate-500 bg-slate-50/80'
         }`}
       >
-        Powered by local Python <span className="font-mono">scikit-learn</span>{' '}
-        (TF-IDF + K-Means++ + 2D PCA).
+        Runs in your browser with TF-IDF, K-Means++, and 2D PCA.
       </div>
     </aside>
   );
