@@ -2,6 +2,8 @@
 
 A browser-based tool for exploring patterns in prompt datasets. It groups text with TF-IDF and K-Means++, visualizes the groups with a 2D PCA projection, and lets you test new text against the resulting clusters.
 
+[Live demo](https://anti-ai-6qq2.vercel.app/)
+
 The analysis runs in the browser; the app does not send dataset contents to an external AI service.
 
 ## Features
