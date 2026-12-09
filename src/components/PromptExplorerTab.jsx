@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Search, Sparkles, Send, Eye, Filter } from 'lucide-react';
-import { predictClusterForPrompt } from '../mlEngine';
+import { predictPromptWithSklearn } from '../apiClient';
 import { getClusterColor } from '../constants';
 
 const QUICK_TEST_EXAMPLES = [
@@ -13,19 +13,47 @@ const QUICK_TEST_EXAMPLES = [
 export default function PromptExplorerTab({
   items,
   k,
-  vectorizer,
-  centroids,
+  modelId,
   clusterNames,
   onSelectPrompt,
   darkMode,
 }) {
   const [testPrompt, setTestPrompt] = useState(QUICK_TEST_EXAMPLES[0]);
+  const [livePrediction, setLivePrediction] = useState(null);
+  const [predictError, setPredictError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [clusterFilter, setClusterFilter] = useState('all');
 
-  const livePrediction = useMemo(() => {
-    return predictClusterForPrompt(testPrompt, vectorizer, centroids);
-  }, [testPrompt, vectorizer, centroids]);
+  useEffect(() => {
+    const trimmed = testPrompt.trim();
+    if (!trimmed || !modelId) {
+      setLivePrediction(null);
+      setPredictError('');
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        setPredictError('');
+        const res = await predictPromptWithSklearn({
+          modelId,
+          text: trimmed,
+          signal: controller.signal,
+        });
+        setLivePrediction(res.prediction || null);
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          setPredictError(err.message || 'Prediction request failed.');
+        }
+      }
+    }, 120);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [testPrompt, modelId]);
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -118,7 +146,17 @@ export default function PromptExplorerTab({
         </div>
 
         {/* Prediction Output */}
-        {livePrediction ? (
+        {predictError ? (
+          <div
+            className={`rounded-xl border p-3.5 text-xs ${
+              darkMode
+                ? 'bg-rose-950/40 border-rose-800/60 text-rose-300'
+                : 'bg-rose-50 border-rose-200 text-rose-700'
+            }`}
+          >
+            {predictError}
+          </div>
+        ) : livePrediction ? (
           <div
             className={`rounded-xl border p-4 grid grid-cols-1 lg:grid-cols-3 gap-4 ${
               darkMode

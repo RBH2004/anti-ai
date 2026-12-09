@@ -5,8 +5,7 @@ import { getClusterColor } from '../constants';
 export default function ClusterCardsTab({
   k,
   items,
-  vectors,
-  centroids,
+  representativeIndices,
   clusterKeywords,
   clusterCounts,
   clusterNames,
@@ -16,26 +15,13 @@ export default function ClusterCardsTab({
 }) {
   const totalPrompts = Math.max(1, items.length);
 
-  // Find the 3 most representative prompts per cluster (closest to centroid)
+  // Representative prompts computed in Python scikit-learn via KMeans.transform()
   const getRepresentativePrompts = (clusterIdx) => {
-    const centroid = centroids[clusterIdx];
-    const members = items.filter((item) => item.cluster === clusterIdx);
-    if (!centroid || members.length === 0) return [];
-
-    const withDist = members.map((item) => {
-      const vec = vectors[item.index];
-      let distSq = 0;
-      if (vec) {
-        for (let i = 0; i < vec.length; i++) {
-          const d = vec[i] - centroid[i];
-          distSq += d * d;
-        }
-      }
-      return { item, distSq };
-    });
-
-    withDist.sort((a, b) => a.distSq - b.distSq);
-    return withDist.slice(0, 3).map((x) => x.item);
+    const indices = representativeIndices?.[clusterIdx] || [];
+    if (indices.length > 0) {
+      return indices.map((idx) => items[idx]).filter(Boolean);
+    }
+    return items.filter((item) => item.cluster === clusterIdx).slice(0, 3);
   };
 
   return (
