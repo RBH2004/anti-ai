@@ -362,7 +362,7 @@ export function runKMeans(vectors, vocabulary, k, options = {}) {
   }
 
   const effectiveK = Math.max(1, Math.min(k, n));
-  const restarts = options.restarts ?? 4;
+  const restarts = options.restarts ?? 8;
   const baseSeed = options.seed ?? 1337;
 
   let bestResult = null;
@@ -409,7 +409,7 @@ export function computeElbowMethod(vectors, vocabulary, minK = 2, maxK = 8, seed
   const results = [];
 
   for (let k = minK; k <= upperK; k++) {
-    const res = runKMeans(vectors, vocabulary, k, { restarts: 3, seed });
+    const res = runKMeans(vectors, vocabulary, k, { restarts: 8, seed });
     results.push({ k, wcss: Number(res.wcss.toFixed(4)) });
   }
 
