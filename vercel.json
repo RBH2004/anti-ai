@@ -1,9 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "if [ ! -x node_modules/.bin/vite ]; then rm -rf node_modules && npm install --no-audit --no-fund; fi && npm run build",
-  "functions": {
-    "api/*.py": {
-      "excludeFiles": "{dist/**,node_modules/**,src/**,main.py,server.py}"
-    }
-  }
+  "outputDirectory": "dist"
 }

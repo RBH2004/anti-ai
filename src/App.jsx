@@ -9,10 +9,11 @@ import {
 } from 'lucide-react';
 import { SAMPLE_DATASET } from './sampleDataset';
 import {
-  fetchSampleDataset,
-  parseDatasetWithPython,
-  runSklearnClustering,
-} from './apiClient';
+  computeElbowMethod,
+  predictClusterForPrompt,
+  runClusteringPipeline,
+} from './mlEngine';
+import { parseDatasetFile } from './datasetParser';
 import { getDefaultClusterName } from './constants';
 import Sidebar from './components/Sidebar';
 import KpiBar from './components/KpiBar';
@@ -30,7 +31,6 @@ const TABS = [
 ];
 
 const EMPTY_ML_STATE = {
-  modelId: null,
   k: 0,
   wcss: 0,
   vocabSize: 0,
@@ -38,6 +38,8 @@ const EMPTY_ML_STATE = {
   clusterCounts: [],
   clusterKeywords: [],
   representativeIndices: [],
+  vectorizer: null,
+  centroids: [],
   elbow: { curve: [], suggestedK: 4 },
   pca: { points: [], projectedCentroids: [], explainedVariance: [0, 0] },
   executionTimeMs: 0,
@@ -62,23 +64,6 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('pca');
   const [selectedPromptItem, setSelectedPromptItem] = useState(null);
   const [customClusterNames, setCustomClusterNames] = useState({});
-
-  // Load sample dataset from Python backend on mount (with local fallback)
-  useEffect(() => {
-    let active = true;
-    fetchSampleDataset()
-      .then((res) => {
-        if (active && Array.isArray(res.records) && res.records.length > 0) {
-          setSampleRecords(res.records);
-        }
-      })
-      .catch(() => {
-        // Fallback to bundled sample records if server is still starting
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   // Active raw records & column headers
   const activeHeaders = useMemo(() => {
@@ -106,7 +91,7 @@ export default function App() {
     [activeRows]
   );
 
-  // Run scikit-learn TF-IDF + KMeans++ + Elbow + 2D PCA via Python backend
+  // Run TF-IDF + K-Means++ + Elbow + 2D PCA in the browser.
   useEffect(() => {
     if (promptTexts.length < 2) {
       setMlOutput(EMPTY_ML_STATE);
@@ -114,37 +99,65 @@ export default function App() {
       return;
     }
 
-    const controller = new AbortController();
+    let active = true;
     setIsClustering(true);
     setApiError('');
 
-    const timer = setTimeout(async () => {
+    const timer = setTimeout(() => {
       try {
-        const res = await runSklearnClustering({
-          prompts: promptTexts,
+        const start = performance.now();
+        const { vectors, vectorizer, kmeans, pca } = runClusteringPipeline(promptTexts, {
           k,
           maxFeatures,
           seed: runSeed,
-          signal: controller.signal,
         });
-        setMlOutput(res);
+        const elbow = computeElbowMethod(vectors, vectorizer.vocabulary, 2, 8, runSeed);
+        const totalExecutionTimeMs = Math.max(1, Math.round(performance.now() - start));
+        const representativeIndices = kmeans.centroids.map((centroid, clusterIdx) =>
+          kmeans.assignments
+            .map((assignment, index) => ({ assignment, index }))
+            .filter(({ assignment }) => assignment === clusterIdx)
+            .sort((a, b) => {
+              const distance = (left) => {
+                let sum = 0;
+                for (let i = 0; i < left.length; i++) {
+                  const diff = left[i] - centroid[i];
+                  sum += diff * diff;
+                }
+                return sum;
+              };
+              return distance(vectors[a.index]) - distance(vectors[b.index]);
+            })
+            .slice(0, 3)
+            .map(({ index }) => index)
+        );
+
+        if (active) {
+          setMlOutput({
+            k: kmeans.k,
+            wcss: kmeans.wcss,
+            vocabSize: vectorizer.vocabSize,
+            assignments: kmeans.assignments,
+            clusterCounts: kmeans.clusterCounts,
+            clusterKeywords: kmeans.clusterKeywords,
+            representativeIndices,
+            vectorizer,
+            centroids: kmeans.centroids,
+            elbow,
+            pca,
+            executionTimeMs: totalExecutionTimeMs,
+          });
+        }
       } catch (err) {
-        if (err.name !== 'AbortError') {
-          setApiError(
-            err.message ||
-              'Could not reach Python scikit-learn API (python server.py).'
-          );
-        }
+        if (active) setApiError(err.message || 'Clustering failed.');
       } finally {
-        if (!controller.signal.aborted) {
-          setIsClustering(false);
-        }
+        if (active) setIsClustering(false);
       }
     }, 60);
 
     return () => {
+      active = false;
       clearTimeout(timer);
-      controller.abort();
     };
   }, [promptTexts, k, maxFeatures, runSeed]);
 
@@ -188,7 +201,7 @@ export default function App() {
   const handleUploadFile = async (file) => {
     try {
       setUploadError('');
-      const parsed = await parseDatasetWithPython(file);
+      const parsed = await parseDatasetFile(file);
       if (parsed.records.length < 2) {
         throw new Error('Dataset must contain at least 2 non-empty rows.');
       }
@@ -272,13 +285,9 @@ export default function App() {
           >
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-500" />
             <div>
-              <div className="font-bold">Python scikit-learn backend unreachable</div>
+              <div className="font-bold">Clustering failed</div>
               <p className="mt-0.5">
-                {apiError} Make sure the Python server is running via{' '}
-                <code className="px-1.5 py-0.5 rounded bg-black/20 font-mono">
-                  python server.py
-                </code>
-                .
+              {apiError}
               </p>
             </div>
           </div>
@@ -330,7 +339,7 @@ export default function App() {
           {isClustering && (
             <div className="inline-flex items-center gap-2 text-xs font-medium text-indigo-400 px-3 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/25">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              Running scikit-learn...
+              Running clustering...
             </div>
           )}
         </div>
@@ -391,11 +400,8 @@ export default function App() {
             {activeTab === 'explorer' && (
               <PromptExplorerTab
                 items={clusteredItems}
-                prompts={promptTexts}
-                k={mlOutput.k}
-                maxFeatures={maxFeatures}
-                seed={runSeed}
-                modelId={mlOutput.modelId}
+                vectorizer={mlOutput.vectorizer}
+                centroids={mlOutput.centroids}
                 clusterNames={clusterNames}
                 onSelectPrompt={setSelectedPromptItem}
                 darkMode={darkMode}

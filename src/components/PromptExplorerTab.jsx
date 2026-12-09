@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Search, Sparkles, Send, Eye, Filter } from 'lucide-react';
-import { predictPromptWithSklearn } from '../apiClient';
+import { predictClusterForPrompt } from '../mlEngine';
 import { getClusterColor } from '../constants';
 
 const QUICK_TEST_EXAMPLES = [
@@ -12,11 +12,8 @@ const QUICK_TEST_EXAMPLES = [
 
 export default function PromptExplorerTab({
   items,
-  prompts,
-  k,
-  maxFeatures,
-  seed,
-  modelId,
+  vectorizer,
+  centroids,
   clusterNames,
   onSelectPrompt,
   darkMode,
@@ -29,38 +26,23 @@ export default function PromptExplorerTab({
 
   useEffect(() => {
     const trimmed = testPrompt.trim();
-    if (!trimmed || !modelId) {
+    if (!trimmed || !vectorizer || centroids.length === 0) {
       setLivePrediction(null);
       setPredictError('');
       return;
     }
 
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
+    const timer = setTimeout(() => {
       try {
         setPredictError('');
-        const res = await predictPromptWithSklearn({
-          modelId,
-          text: trimmed,
-          prompts,
-          k,
-          maxFeatures,
-          seed,
-          signal: controller.signal,
-        });
-        setLivePrediction(res.prediction || null);
+        setLivePrediction(predictClusterForPrompt(trimmed, vectorizer, centroids));
       } catch (err) {
-        if (err.name !== 'AbortError') {
-          setPredictError(err.message || 'Prediction request failed.');
-        }
+        setPredictError(err.message || 'Prediction failed.');
       }
     }, 120);
 
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [testPrompt, modelId, prompts, k, maxFeatures, seed]);
+    return () => clearTimeout(timer);
+  }, [testPrompt, vectorizer, centroids]);
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
