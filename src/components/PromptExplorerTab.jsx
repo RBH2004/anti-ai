@@ -12,7 +12,10 @@ const QUICK_TEST_EXAMPLES = [
 
 export default function PromptExplorerTab({
   items,
+  prompts,
   k,
+  maxFeatures,
+  seed,
   modelId,
   clusterNames,
   onSelectPrompt,
@@ -39,6 +42,10 @@ export default function PromptExplorerTab({
         const res = await predictPromptWithSklearn({
           modelId,
           text: trimmed,
+          prompts,
+          k,
+          maxFeatures,
+          seed,
           signal: controller.signal,
         });
         setLivePrediction(res.prediction || null);
@@ -53,7 +60,7 @@ export default function PromptExplorerTab({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [testPrompt, modelId]);
+  }, [testPrompt, modelId, prompts, k, maxFeatures, seed]);
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();

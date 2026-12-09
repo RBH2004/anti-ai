@@ -33,10 +33,18 @@ export async function runSklearnClustering({ prompts, k, maxFeatures, seed, sign
   });
 }
 
-export async function predictPromptWithSklearn({ modelId, text, signal }) {
+export async function predictPromptWithSklearn({
+  modelId,
+  text,
+  prompts,
+  k,
+  maxFeatures,
+  seed,
+  signal,
+}) {
   return requestJson('/api/predict', {
     method: 'POST',
     signal,
-    body: JSON.stringify({ modelId, text }),
+    body: JSON.stringify({ modelId, text, prompts, k, maxFeatures, seed }),
   });
 }

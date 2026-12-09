@@ -391,7 +391,10 @@ export default function App() {
             {activeTab === 'explorer' && (
               <PromptExplorerTab
                 items={clusteredItems}
+                prompts={promptTexts}
                 k={mlOutput.k}
+                maxFeatures={maxFeatures}
+                seed={runSeed}
                 modelId={mlOutput.modelId}
                 clusterNames={clusterNames}
                 onSelectPrompt={setSelectedPromptItem}
