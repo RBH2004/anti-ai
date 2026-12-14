@@ -54,24 +54,18 @@ export default function Sidebar({
   };
 
   return (
-    <aside
-      className={`w-full lg:w-80 shrink-0 border-b lg:border-b-0 lg:border-r flex flex-col justify-between transition-colors ${
-        darkMode
-          ? 'bg-slate-900/95 border-slate-800 text-slate-100'
-          : 'bg-white border-slate-200 text-slate-900'
-      }`}
-    >
-      <div className="p-5 space-y-6">
+    <aside className="w-full lg:w-84 shrink-0 border-r flex flex-col bg-[var(--color-bg-secondary)] border-[var(--color-border-subtle)]">
+      <div className="p-5 space-y-6 flex-1 overflow-y-auto scrollbar-thin">
         {/* Header / Brand */}
         <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-500/30">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-[var(--color-brand-solid)] text-[var(--color-fg-inverse)] shadow-sm shadow-[var(--color-brand-solid)]/30">
               <ShieldAlert className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-base font-bold tracking-tight leading-snug">
+              <h1 className="text-base font-bold tracking-tight leading-snug text-[var(--color-fg-primary)]">
                 Jailbreak Pattern
-                <span className="block text-indigo-500">Discovery Lab</span>
+                <span className="block text-[var(--color-brand-solid)]">Discovery Lab</span>
               </h1>
             </div>
           </div>
@@ -79,70 +73,47 @@ export default function Sidebar({
             type="button"
             onClick={onToggleDarkMode}
             title={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
-            className={`p-2 rounded-lg border transition-colors cursor-pointer ${
-              darkMode
-                ? 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-amber-300'
-                : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600'
-            }`}
+            className="btn-ghost p-2"
+            aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
           >
             {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
         </div>
 
         {/* Dataset Source Switcher */}
-        <div className="space-y-3">
+        <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <label
-              className={`text-xs font-semibold uppercase tracking-wider ${
-                darkMode ? 'text-slate-400' : 'text-slate-500'
-              }`}
-            >
+            <label className="label text-[var(--color-fg-tertiary)] uppercase tracking-widest">
               Dataset Source
             </label>
-            <span
-              className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${
-                darkMode
-                  ? 'bg-slate-800 text-slate-300'
-                  : 'bg-slate-100 text-slate-600'
-              }`}
-            >
+            <span className="badge badge-neutral text-[var(--color-fg-tertiary)]">
               {promptCount} rows
             </span>
           </div>
 
-          <div
-            className={`grid grid-cols-2 gap-1.5 p-1 rounded-xl border ${
-              darkMode
-                ? 'bg-slate-950/60 border-slate-800'
-                : 'bg-slate-100 border-slate-200'
-            }`}
-          >
+          <div className="grid grid-cols-2 gap-1.5 p-1.5 rounded-xl bg-[var(--color-bg-tertiary)] border border-[var(--color-border-subtle)]">
             <button
               type="button"
               onClick={onSelectSample}
-              className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 datasetMode === 'sample'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : darkMode
-                  ? 'text-slate-400 hover:text-slate-200'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'surface bg-[var(--color-brand-solid)] text-[var(--color-fg-inverse)] shadow-md'
+                  : 'surface-interactive text-[var(--color-fg-secondary)]'
               }`}
             >
-              <Database className="w-3.5 h-3.5" />
+              <Database className="w-4 h-4" />
               Sample (60)
             </button>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 datasetMode === 'upload'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : darkMode
-                  ? 'text-slate-400 hover:text-slate-200'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'surface bg-[var(--color-brand-solid)] text-[var(--color-fg-inverse)] shadow-md'
+                  : 'surface-interactive text-[var(--color-fg-secondary)]'
               }`}
             >
-              <Upload className="w-3.5 h-3.5" />
+              <Upload className="w-4 h-4" />
               CSV / JSON
             </button>
           </div>
@@ -156,12 +127,10 @@ export default function Sidebar({
             onDragLeave={() => setIsDragging(false)}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
-            className={`border-2 border-dashed rounded-xl p-3.5 text-center cursor-pointer transition-all ${
+            className={`border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition-all surface ${
               isDragging
-                ? 'border-indigo-500 bg-indigo-500/10'
-                : darkMode
-                ? 'border-slate-700 hover:border-indigo-500/60 bg-slate-800/40'
-                : 'border-slate-300 hover:border-indigo-400 bg-slate-50'
+                ? 'border-[var(--color-brand-solid)] bg-[var(--color-brand-subtle)]'
+                : 'border-[var(--color-border-default)] hover:border-[var(--color-brand-solid)] hover:bg-[var(--color-bg-tertiary)]'
             }`}
           >
             <input
@@ -172,44 +141,28 @@ export default function Sidebar({
               className="hidden"
             />
             <FileSpreadsheet
-              className={`w-5 h-5 mx-auto mb-1.5 ${
-                isDragging ? 'text-indigo-400' : 'text-indigo-500'
+              className={`w-6 h-6 mx-auto mb-2 transition-colors ${
+                isDragging ? 'text-[var(--color-brand-solid)]' : 'text-[var(--color-brand-muted)]'
               }`}
             />
-            <p className="text-xs font-medium">
-              Drop <span className="font-mono">.csv</span> or{' '}
-              <span className="font-mono">.json</span> here
+            <p className="text-xs font-medium text-[var(--color-fg-primary)]">
+              Drop <span className="font-mono text-[var(--color-brand-solid)]">.csv</span> or{' '}
+              <span className="font-mono text-[var(--color-brand-solid)]">.json</span> here
             </p>
-            <p
-              className={`text-[11px] mt-0.5 ${
-                darkMode ? 'text-slate-400' : 'text-slate-500'
-              }`}
-            >
+            <p className="text-micro mt-1 text-[var(--color-fg-tertiary)]">
               or click to browse local file
             </p>
           </div>
 
           {datasetMode === 'upload' && fileName && (
-            <div
-              className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs border ${
-                darkMode
-                  ? 'bg-emerald-950/30 border-emerald-800/50 text-emerald-300'
-                  : 'bg-emerald-50 border-emerald-200 text-emerald-700'
-              }`}
-            >
+            <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-xs font-medium border bg-[var(--color-success-subtle)] border-[var(--color-success-500)]/20 text-[var(--color-success-600)]">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span className="truncate font-medium">{fileName}</span>
+              <span className="truncate">{fileName}</span>
             </div>
           )}
 
           {uploadError && (
-            <div
-              className={`flex items-start gap-2 px-3 py-2 rounded-lg text-xs border ${
-                darkMode
-                  ? 'bg-rose-950/40 border-rose-800/60 text-rose-300'
-                  : 'bg-rose-50 border-rose-200 text-rose-700'
-              }`}
-            >
+            <div className="flex items-start gap-2 px-3 py-2.5 rounded-lg text-xs border bg-[var(--color-danger-subtle)] border-[var(--color-danger-500)]/20 text-[var(--color-danger-600)]">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{uploadError}</span>
             </div>
@@ -219,9 +172,7 @@ export default function Sidebar({
           <div className="space-y-1.5">
             <label
               htmlFor="prompt-column-select"
-              className={`block text-xs font-medium ${
-                darkMode ? 'text-slate-300' : 'text-slate-700'
-              }`}
+              className="label text-[var(--color-fg-secondary)]"
             >
               Select Prompt Column
             </label>
@@ -229,11 +180,7 @@ export default function Sidebar({
               id="prompt-column-select"
               value={selectedColumn}
               onChange={(e) => onChangeColumn(e.target.value)}
-              className={`w-full rounded-lg border px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
-                darkMode
-                  ? 'bg-slate-800 border-slate-700 text-slate-100'
-                  : 'bg-white border-slate-300 text-slate-900'
-              }`}
+              className="select bg-[var(--color-bg-elevated)] border-[var(--color-border-default)] text-[var(--color-fg-primary)] focus:border-[var(--color-brand-solid)] focus:ring-0 focus:shadow-[0_0_0_3px_var(--color-brand-subtle)]"
             >
               {headers.map((h) => (
                 <option key={h} value={h}>
@@ -244,28 +191,24 @@ export default function Sidebar({
           </div>
         </div>
 
-        <hr className={darkMode ? 'border-slate-800' : 'border-slate-200'} />
+        <hr className="divider-strong border-[var(--color-border-subtle)]" />
 
         {/* Hyperparameters */}
-        <div className="space-y-5">
+        <div className="space-y-6">
           <div className="flex items-center gap-2">
-            <Sliders className="w-4 h-4 text-indigo-500" />
-            <h2
-              className={`text-xs font-semibold uppercase tracking-wider ${
-                darkMode ? 'text-slate-400' : 'text-slate-500'
-              }`}
-            >
+            <Sliders className="w-4 h-4 text-[var(--color-brand-solid)]" />
+            <h2 className="label text-[var(--color-fg-tertiary)] uppercase tracking-widest">
               ML Hyperparameters
             </h2>
           </div>
 
           {/* K Clusters Slider */}
-          <div className="space-y-2">
+          <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <label htmlFor="k-slider" className="text-xs font-medium">
-                Number of Clusters (<span className="font-mono">k</span>)
+              <label htmlFor="k-slider" className="text-body-sm font-medium text-[var(--color-fg-primary)]">
+                Number of Clusters (<span className="font-mono text-[var(--color-brand-solid)]">k</span>)
               </label>
-              <span className="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-400 font-mono text-xs font-bold">
+              <span className="badge badge-primary">
                 k = {k}
               </span>
             </div>
@@ -277,37 +220,36 @@ export default function Sidebar({
               step={1}
               value={k}
               onChange={(e) => onChangeK(Number(e.target.value))}
-              className="w-full accent-indigo-500 cursor-pointer"
+              className="w-full accent-[var(--color-brand-solid)] cursor-pointer"
+              aria-label="Number of clusters"
             />
-            <div className="flex items-center justify-between text-[11px]">
-              <span className={darkMode ? 'text-slate-500' : 'text-slate-400'}>2</span>
+            <div className="flex items-center justify-between text-micro text-[var(--color-fg-muted)]">
+              <span>2</span>
               {suggestedK && (
                 <button
                   type="button"
                   onClick={() => onChangeK(suggestedK)}
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-micro font-medium transition-all cursor-pointer ${
                     k === suggestedK
-                      ? 'bg-emerald-500/15 text-emerald-400'
-                      : darkMode
-                      ? 'bg-slate-800 hover:bg-slate-700 text-indigo-300'
-                      : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700'
+                      ? 'surface bg-[var(--color-success-subtle)] text-[var(--color-success-600)] border border-[var(--color-success-500)]/30'
+                      : 'surface-interactive text-[var(--color-fg-secondary)]'
                   }`}
                 >
                   <Sparkles className="w-3 h-3" />
                   Elbow Optimal: k={suggestedK}
                 </button>
               )}
-              <span className={darkMode ? 'text-slate-500' : 'text-slate-400'}>8</span>
+              <span>8</span>
             </div>
           </div>
 
           {/* Max TF-IDF Vocabulary Size Slider */}
-          <div className="space-y-2">
+          <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <label htmlFor="vocab-slider" className="text-xs font-medium">
+              <label htmlFor="vocab-slider" className="text-body-sm font-medium text-[var(--color-fg-primary)]">
                 Max TF-IDF Vocabulary
               </label>
-              <span className="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-400 font-mono text-xs font-bold">
+              <span className="badge badge-primary">
                 {maxFeatures}
               </span>
             </div>
@@ -319,35 +261,26 @@ export default function Sidebar({
               step={25}
               value={maxFeatures}
               onChange={(e) => onChangeMaxFeatures(Number(e.target.value))}
-              className="w-full accent-indigo-500 cursor-pointer"
+              className="w-full accent-[var(--color-brand-solid)] cursor-pointer"
+              aria-label="Max TF-IDF vocabulary size"
             />
-            <div
-              className={`flex justify-between text-[11px] ${
-                darkMode ? 'text-slate-500' : 'text-slate-400'
-              }`}
-            >
+            <div className="flex justify-between text-micro text-[var(--color-fg-muted)]">
               <span>100 terms</span>
               <span>400 terms</span>
             </div>
           </div>
 
           {/* Re-Run Clustering Button */}
-          <div className="space-y-2 pt-1">
+          <div className="space-y-3 pt-1">
             <button
               type="button"
               onClick={onRerunClustering}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-xs font-semibold shadow-sm shadow-indigo-500/25 transition-all cursor-pointer"
+              className="w-full btn-primary py-3 text-body-sm"
             >
-              <Play className="w-3.5 h-3.5 fill-current" />
+              <Play className="w-4 h-4 fill-current" />
               Re-Run Clustering
             </button>
-            <div
-              className={`text-center text-[11px] font-mono py-1.5 px-2.5 rounded-lg border ${
-                darkMode
-                  ? 'bg-slate-950/60 border-slate-800 text-emerald-400'
-                  : 'bg-slate-50 border-slate-200 text-emerald-700'
-              }`}
-            >
+            <div className="text-center text-micro font-mono px-3 py-2 rounded-lg border bg-[var(--color-bg-tertiary)] border-[var(--color-border-subtle)] text-[var(--color-success-600)]">
               Clustered {promptCount} prompts in {executionTimeMs}ms
             </div>
           </div>
@@ -355,14 +288,10 @@ export default function Sidebar({
       </div>
 
       {/* Footer note */}
-      <div
-        className={`px-5 py-3.5 border-t text-[11px] leading-relaxed ${
-          darkMode
-            ? 'border-slate-800 text-slate-400 bg-slate-950/40'
-            : 'border-slate-200 text-slate-500 bg-slate-50/80'
-        }`}
-      >
-        Runs in your browser with TF-IDF, K-Means++, and 2D PCA.
+      <div className="px-5 py-4 border-t border-[var(--color-border-subtle)] bg-[var(--color-bg-tertiary)]/50">
+        <p className="text-micro leading-relaxed text-[var(--color-fg-tertiary)] text-center">
+          Runs in your browser with TF-IDF, K-Means++, and 2D PCA.
+        </p>
       </div>
     </aside>
   );

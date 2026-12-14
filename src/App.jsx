@@ -65,6 +65,15 @@ export default function App() {
   const [selectedPromptItem, setSelectedPromptItem] = useState(null);
   const [customClusterNames, setCustomClusterNames] = useState({});
 
+  // Sync darkMode to document.documentElement for CSS custom property overrides
+  useEffect(() => {
+    if (darkMode) {
+      document.documentElement.classList.remove('light');
+    } else {
+      document.documentElement.classList.add('light');
+    }
+  }, [darkMode]);
+
   // Active raw records & column headers
   const activeHeaders = useMemo(() => {
     if (datasetMode === 'upload' && uploadedData) {
@@ -246,11 +255,7 @@ export default function App() {
   };
 
   return (
-    <div
-      className={`min-h-screen flex flex-col lg:flex-row transition-colors ${
-        darkMode ? 'bg-slate-950 text-slate-100' : 'bg-slate-100 text-slate-900'
-      }`}
-    >
+    <div className="min-h-screen flex flex-col lg:flex-row surface-base">
       {/* Left Configuration Sidebar */}
       <Sidebar
         datasetMode={datasetMode}
@@ -269,26 +274,17 @@ export default function App() {
         onRerunClustering={handleRerunClustering}
         promptCount={activeRows.length}
         executionTimeMs={mlOutput.executionTimeMs}
-        darkMode={darkMode}
         onToggleDarkMode={() => setDarkMode((prev) => !prev)}
       />
 
       {/* Main Workspace */}
       <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 space-y-6 overflow-x-hidden">
         {apiError && (
-          <div
-            className={`rounded-2xl border p-4 flex items-start gap-3 text-xs ${
-              darkMode
-                ? 'bg-rose-950/40 border-rose-800/70 text-rose-200'
-                : 'bg-rose-50 border-rose-200 text-rose-800'
-            }`}
-          >
-            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-500" />
+          <div className="alert alert-error p-4 flex items-start gap-3 text-body-sm">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <div>
-              <div className="font-bold">Clustering failed</div>
-              <p className="mt-0.5">
-              {apiError}
-              </p>
+              <div className="font-bold text-heading">Clustering failed</div>
+              <p className="mt-0.5 text-body">{apiError}</p>
             </div>
           </div>
         )}
@@ -301,18 +297,11 @@ export default function App() {
           wcss={mlOutput.wcss}
           vocabSize={mlOutput.vocabSize}
           maxFeatures={maxFeatures}
-          darkMode={darkMode}
         />
 
         {/* Workspace Navigation Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div
-            className={`flex flex-wrap gap-1.5 p-1.5 rounded-2xl border ${
-              darkMode
-                ? 'bg-slate-900/90 border-slate-800'
-                : 'bg-white border-slate-200 shadow-xs'
-            }`}
-          >
+          <div className="flex flex-wrap gap-1.5 p-1.5 rounded-2xl border border-border bg-surface-hover/50">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -321,12 +310,10 @@ export default function App() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-label font-semibold transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/25'
-                      : darkMode
-                      ? 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/70'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                      ? 'btn-primary'
+                      : 'btn-ghost'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -337,7 +324,7 @@ export default function App() {
           </div>
 
           {isClustering && (
-            <div className="inline-flex items-center gap-2 text-xs font-medium text-indigo-400 px-3 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/25">
+            <div className="inline-flex items-center gap-2 text-label font-medium px-3 py-1.5 rounded-full bg-brand/10 border border-brand/20 text-brand">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
               Running clustering...
             </div>
@@ -346,13 +333,7 @@ export default function App() {
 
         {/* Active Tab Content */}
         {activeRows.length < 2 ? (
-          <div
-            className={`rounded-2xl border p-8 text-center text-sm ${
-              darkMode
-                ? 'bg-slate-900/80 border-slate-800 text-slate-300'
-                : 'bg-white border-slate-200 text-slate-600'
-            }`}
-          >
+          <div className="alert alert-info rounded-2xl border p-8 text-center text-body-sm">
             Selected column <span className="font-mono font-bold">{selectedColumn}</span>{' '}
             has fewer than 2 non-empty text prompts. Please choose another prompt column
             in the left sidebar.
@@ -369,7 +350,6 @@ export default function App() {
                 clusterKeywords={mlOutput.clusterKeywords || []}
                 clusterCounts={mlOutput.clusterCounts || []}
                 onSelectPrompt={setSelectedPromptItem}
-                darkMode={darkMode}
               />
             )}
 
@@ -379,7 +359,6 @@ export default function App() {
                 suggestedK={mlOutput.elbow?.suggestedK || 4}
                 activeK={mlOutput.k}
                 onSelectK={handleChangeK}
-                darkMode={darkMode}
               />
             )}
 
@@ -393,7 +372,6 @@ export default function App() {
                 clusterNames={clusterNames}
                 onRenameCluster={handleRenameCluster}
                 onSelectPrompt={setSelectedPromptItem}
-                darkMode={darkMode}
               />
             )}
 
@@ -404,7 +382,6 @@ export default function App() {
                 centroids={mlOutput.centroids}
                 clusterNames={clusterNames}
                 onSelectPrompt={setSelectedPromptItem}
-                darkMode={darkMode}
               />
             )}
           </>
@@ -416,7 +393,6 @@ export default function App() {
         item={selectedPromptItem}
         clusterNames={clusterNames}
         clusterKeywords={mlOutput.clusterKeywords || []}
-        darkMode={darkMode}
         onClose={() => setSelectedPromptItem(null)}
       />
     </div>

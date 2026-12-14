@@ -11,7 +11,6 @@ export default function ClusterCardsTab({
   clusterNames,
   onRenameCluster,
   onSelectPrompt,
-  darkMode,
 }) {
   const totalPrompts = Math.max(1, items.length);
 
@@ -37,11 +36,7 @@ export default function ClusterCardsTab({
         return (
           <div
             key={c}
-            className={`rounded-2xl border p-5 flex flex-col gap-4 transition-colors ${
-              darkMode
-                ? 'bg-slate-900/80 border-slate-800'
-                : 'bg-white border-slate-200 shadow-xs'
-            }`}
+            className="surface-interactive p-5 rounded-2xl flex flex-col gap-4 transition-colors"
           >
             {/* Card Header + Editable Cluster Pattern Name */}
             <div className="space-y-2">
@@ -51,21 +46,11 @@ export default function ClusterCardsTab({
                     className="w-3 h-3 rounded-full shrink-0"
                     style={{ backgroundColor: color }}
                   />
-                  <span
-                    className={`text-xs font-mono font-semibold uppercase tracking-wider ${
-                      darkMode ? 'text-slate-400' : 'text-slate-500'
-                    }`}
-                  >
+                  <span className="text-label text-muted">
                     Cluster {c}
                   </span>
                 </div>
-                <span
-                  className={`text-xs font-mono px-2.5 py-0.5 rounded-full border ${
-                    darkMode
-                      ? 'bg-slate-950/60 border-slate-800 text-slate-300'
-                      : 'bg-slate-50 border-slate-200 text-slate-700'
-                  }`}
-                >
+                <span className="badge badge-neutral text-xs">
                   {count} prompts ({pct}%)
                 </span>
               </div>
@@ -77,37 +62,21 @@ export default function ClusterCardsTab({
                   onChange={(e) => onRenameCluster(c, e.target.value)}
                   placeholder={`Name Cluster ${c}...`}
                   aria-label={`Cluster ${c} pattern name`}
-                  className={`w-full rounded-xl border pl-3.5 pr-9 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors ${
-                    darkMode
-                      ? 'bg-slate-950/70 border-slate-700 text-slate-100 placeholder-slate-500'
-                      : 'bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400'
-                  }`}
+                  className="input w-full pl-3.5 pr-9 py-2 text-body font-bold"
                 />
-                <Pencil
-                  className={`w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none ${
-                    darkMode ? 'text-slate-500' : 'text-slate-400'
-                  }`}
-                />
+                <Pencil className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted" />
               </div>
             </div>
 
             {/* Top 6 TF-IDF Keywords Horizontal Mini Bar Chart */}
             <div className="space-y-2">
-              <div
-                className={`flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider ${
-                  darkMode ? 'text-slate-400' : 'text-slate-500'
-                }`}
-              >
+              <div className="flex items-center gap-1.5 text-label text-muted">
                 <BarChart3 className="w-3.5 h-3.5" />
                 Top 6 TF-IDF Keywords
               </div>
 
               {keywords.length === 0 ? (
-                <p
-                  className={`text-xs italic ${
-                    darkMode ? 'text-slate-500' : 'text-slate-400'
-                  }`}
-                >
+                <p className="text-body-sm text-muted/70 italic">
                   No non-zero TF-IDF terms in this cluster.
                 </p>
               ) : (
@@ -118,15 +87,11 @@ export default function ClusterCardsTab({
                       Math.round((kw.weight / Math.max(maxWeight, 1e-6)) * 100)
                     );
                     return (
-                      <div key={kw.term} className="flex items-center gap-2.5 text-xs">
-                        <span className="w-24 truncate font-mono font-medium shrink-0">
+                      <div key={kw.term} className="flex items-center gap-2.5 text-body-sm">
+                        <span className="w-24 truncate font-mono font-medium shrink-0 text-body">
                           {kw.term}
                         </span>
-                        <div
-                          className={`flex-1 h-2.5 rounded-full overflow-hidden ${
-                            darkMode ? 'bg-slate-800' : 'bg-slate-100'
-                          }`}
-                        >
+                        <div className="flex-1 h-2.5 rounded-full overflow-hidden bg-surface-hover">
                           <div
                             className="h-full rounded-full transition-all duration-300"
                             style={{
@@ -135,11 +100,7 @@ export default function ClusterCardsTab({
                             }}
                           />
                         </div>
-                        <span
-                          className={`w-11 text-right font-mono text-[11px] shrink-0 ${
-                            darkMode ? 'text-slate-400' : 'text-slate-500'
-                          }`}
-                        >
+                        <span className="w-11 text-right font-mono text-[11px] shrink-0 text-muted">
                           {kw.weight.toFixed(2)}
                         </span>
                       </div>
@@ -151,11 +112,7 @@ export default function ClusterCardsTab({
 
             {/* 3 Representative Sample Prompts */}
             <div className="space-y-2 pt-1">
-              <div
-                className={`flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider ${
-                  darkMode ? 'text-slate-400' : 'text-slate-500'
-                }`}
-              >
+              <div className="flex items-center gap-1.5 text-label text-muted">
                 <MessageSquareQuote className="w-3.5 h-3.5" />
                 Representative Prompts
               </div>
@@ -165,13 +122,9 @@ export default function ClusterCardsTab({
                     key={sample.index}
                     type="button"
                     onClick={() => onSelectPrompt(sample)}
-                    className={`w-full text-left p-2.5 rounded-xl border text-xs leading-relaxed transition-all cursor-pointer ${
-                      darkMode
-                        ? 'bg-slate-950/60 border-slate-800 hover:border-indigo-500/50 text-slate-300'
-                        : 'bg-slate-50 border-slate-200 hover:border-indigo-400 text-slate-700'
-                    }`}
+                    className="w-full text-left p-2.5 rounded-xl border border-border text-body-sm leading-relaxed transition-all cursor-pointer hover:border-brand/50 bg-surface-hover/50 text-body"
                   >
-                    <span className="font-mono text-[10px] text-indigo-400 mr-1.5">
+                    <span className="font-mono text-[10px] text-brand mr-1.5">
                       #{sample.index + 1}
                     </span>
                     <span className="line-clamp-2">{sample.prompt}</span>
